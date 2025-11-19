@@ -1,6 +1,8 @@
 // src/features/workflow/components/JsonEditor.tsx
-import React, { useState } from "react";
-import { AlertCircle, Check } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { AlertCircle, Check, AlertTriangle } from "lucide-react";
+import { validateWorkflowJson } from "@features/workflow/utils/workflowValidator";
+import type { ValidationError } from "@features/workflow/utils/workflowValidator";
 import "./JsonEditor.css";
 
 interface JsonEditorProps {
@@ -16,20 +18,23 @@ const JsonEditor: React.FC<JsonEditorProps> = ({
   onApply,
   error,
 }) => {
+  const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
   const [isValid, setIsValid] = useState(true);
+
+  useEffect(() => {
+    if (value.trim()) {
+      const result = validateWorkflowJson(value);
+      setValidationErrors(result.errors);
+      setIsValid(result.valid);
+    } else {
+      setValidationErrors([]);
+      setIsValid(true);
+    }
+  }, [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value;
     onChange(newValue);
-
-    try {
-      if (newValue.trim()) {
-        JSON.parse(newValue);
-        setIsValid(true);
-      }
-    } catch {
-      setIsValid(false);
-    }
   };
 
   return (
@@ -54,10 +59,37 @@ const JsonEditor: React.FC<JsonEditorProps> = ({
           spellCheck={false}
         />
 
-        {!isValid && (
-          <div className="json-editor-error">
-            <AlertCircle size={14} />
-            Invalid JSON syntax
+        {validationErrors.length > 0 && (
+          <div className="json-editor-validation">
+            <div className="validation-summary">
+              {validationErrors.filter((e) => e.severity === "error").length > 0 && (
+                <div className="validation-count error">
+                  <AlertCircle size={14} />
+                  {validationErrors.filter((e) => e.severity === "error").length} error(s)
+                </div>
+              )}
+              {validationErrors.filter((e) => e.severity === "warning").length > 0 && (
+                <div className="validation-count warning">
+                  <AlertTriangle size={14} />
+                  {validationErrors.filter((e) => e.severity === "warning").length} warning(s)
+                </div>
+              )}
+            </div>
+            <div className="validation-errors">
+              {validationErrors.map((err, idx) => (
+                <div key={idx} className={`validation-error ${err.severity}`}>
+                  {err.severity === "error" ? (
+                    <AlertCircle size={14} />
+                  ) : (
+                    <AlertTriangle size={14} />
+                  )}
+                  <div className="error-content">
+                    <div className="error-path">{err.path}</div>
+                    <div className="error-message">{err.message}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

@@ -238,12 +238,25 @@ DataSource bindings maintain form state across workflow navigation.
 
 ## Roadmap
 
-- [ ] Phase 1 polish: zoom, pan, export PNG
-- [ ] JSON schema validation & helpful errors
-- [ ] Form runtime engine (Phase 2)
-- [ ] Pluggable action handlers
-- [ ] Versioned workflow definitions
-- [ ] Persistence layer integration examples
+- [x] Phase 1 polish: zoom, pan, export PNG
+- [x] JSON schema validation & helpful errors
+- [x] Form runtime engine (Phase 2)
+- [x] Pluggable action handlers
+- [x] Versioned workflow definitions
+- [x] Persistence layer integration examples
+
+### Implementation Details
+
+All roadmap items have been implemented:
+
+1. **Phase 1 Polish**: Graph visualization includes zoom/pan controls (via ReactFlow Controls) and PNG export functionality using html-to-image
+2. **JSON Schema Validation**: Real-time validation with helpful error messages displayed in the JSON editor
+3. **Form Runtime Engine**: Dynamic form generation and rendering based on state field definitions
+4. **Pluggable Action Handlers**: Extensible system for custom field action handlers (validate, calculate, fetch, etc.)
+5. **Versioned Workflow Definitions**: Complete versioning system with history tracking, tagging, and comparison
+6. **Persistence Layer Examples**: Integration examples for REST API, IndexedDB, Firebase, GraphQL, and hybrid approaches
+
+See the `/src/features/workflow/utils/` directory for implementation files and usage examples.
 
 ## Quick Start (Dev)
 

@@ -1,5 +1,5 @@
 // src/features/workflow/components/WorkflowGraph.tsx
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useRef } from "react";
 import ReactFlow, {
   Controls,
   Background,
@@ -9,13 +9,14 @@ import ReactFlow, {
   addEdge,
   ConnectionMode,
   Panel,
+  useReactFlow,
 } from "reactflow";
 import type { Node, Edge, Connection } from "reactflow";
 import "reactflow/dist/style.css";
 import StateNode from "./StateNode";
 import DetailPanel from "./DetailPanel";
 import GraphToolbar from "./GraphToolbar";
-import { exportGraphToJson } from "@features/workflow/utils/graphExport";
+import { exportGraphToJson, exportGraphToPng } from "@features/workflow/utils/graphExport";
 
 const nodeTypes = {
   stateNode: StateNode,
@@ -36,6 +37,7 @@ const WorkflowGraph: React.FC<WorkflowGraphProps> = ({
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
+  const reactFlowRef = useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     setNodes(initialNodes);
@@ -81,8 +83,24 @@ const WorkflowGraph: React.FC<WorkflowGraphProps> = ({
 
   const exportGraph = () => exportGraphToJson(exportData);
 
+  const exportGraphAsPng = useCallback(async () => {
+    if (reactFlowRef.current) {
+      const reactFlowElement = reactFlowRef.current.querySelector(
+        ".react-flow"
+      ) as HTMLElement;
+      if (reactFlowElement) {
+        try {
+          await exportGraphToPng(reactFlowElement);
+        } catch (error) {
+          console.error("Failed to export PNG:", error);
+          alert("Failed to export graph as PNG. Please try again.");
+        }
+      }
+    }
+  }, []);
+
   return (
-    <div style={{ width: "100%", height: "100%", position: "relative" }}>
+    <div ref={reactFlowRef} style={{ width: "100%", height: "100%", position: "relative" }}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -108,7 +126,7 @@ const WorkflowGraph: React.FC<WorkflowGraphProps> = ({
         />
 
         <Panel position="top-left">
-          <GraphToolbar onExport={exportGraph} />
+          <GraphToolbar onExport={exportGraph} onExportPng={exportGraphAsPng} />
         </Panel>
       </ReactFlow>
 
